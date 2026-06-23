@@ -1,95 +1,81 @@
-import React, { useState, useEffect } from "react";
+import React, { useRef } from "react";
 
-import tasksApi from "apis/tasks";
-import usersApi from "apis/users";
-import { Container, PageLoader, PageTitle } from "components/commons";
-import { useParams } from "react-router-dom";
+import { Button, Input } from "components/commons";
+import { equals } from "ramda";
+import { useHistory } from "react-router-dom";
+import Select from "react-select";
 
-import Form from "./Form";
+const Form = ({
+  title,
+  setTitle,
+  assignedUser,
+  users,
+  userId,
+  setUserId,
+  loading,
+  handleSubmit,
+  isCreate = false,
+}) => {
+  const history = useHistory();
+  const userOptions = users.map(user => ({
+    value: user.id,
+    label: user.name,
+  }));
+  const defaultOption = { value: assignedUser?.id, label: assignedUser?.name };
 
-const Edit = ({ history }) => {
-  const [title, setTitle] = useState("");
-  const [userId, setUserId] = useState("");
-  const [assignedUser, setAssignedUser] = useState("");
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [pageLoading, setPageLoading] = useState(true);
-  const { slug } = useParams();
+  const initialValues = useRef({
+    title,
+    userId: assignedUser?.id,
+  });
 
-  const handleSubmit = async event => {
-    event.preventDefault();
-    try {
-      await tasksApi.update({
-        slug,
-        payload: { title, assigned_user_id: userId },
-      });
-      setLoading(false);
-      history.push("/dashboard");
-    } catch (error) {
-      setLoading(false);
-      logger.error(error);
-    }
-  };
-
-  const fetchUserDetails = async () => {
-    try {
-      const {
-        data: { users },
-      } = await usersApi.fetch();
-      setUsers(users);
-    } catch (error) {
-      logger.error(error);
-    }
-  };
-
-  const fetchTaskDetails = async () => {
-    try {
-      const {
-        data: {
-          task: { title, assigned_user },
-        },
-      } = await tasksApi.show(slug);
-      setTitle(title);
-      setAssignedUser(assigned_user);
-      setUserId(assigned_user.id);
-    } catch (error) {
-      logger.error(error);
-    }
-  };
-
-  const loadData = async () => {
-    await Promise.all([fetchTaskDetails(), fetchUserDetails()]);
-    setPageLoading(false);
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  if (pageLoading) {
-    return (
-      <div className="h-screen w-screen">
-        <PageLoader />
-      </div>
-    );
-  }
+  const isNotDirty =
+    !isCreate &&
+    equals(initialValues.current, {
+      title,
+      userId,
+    });
 
   return (
-    <Container>
-      <div className="flex flex-col gap-y-8">
-        <PageTitle title="Edit task" />
-        <Form
-          assignedUser={assignedUser}
-          handleSubmit={handleSubmit}
+    <form className="mb-4 w-full" onSubmit={handleSubmit}>
+      <div className="mx-auto mb-4 w-full overflow-hidden rounded-lg border border-gray-200 bg-white text-gray-800 sm:max-w-screen-sm md:max-w-screen-md lg:max-w-screen-2xl">
+        <div className="flex flex-col gap-4 p-6">
+          <Input
+            label="Title"
+            placeholder="Todo Title (Max 50 Characters Allowed)"
+            value={title}
+            onChange={e => setTitle(e.target.value.slice(0, 50))}
+          />
+          <div className="flex flex-col">
+            <p className="text-sm font-medium leading-none text-gray-800">
+              Assigned To
+            </p>
+            <div className="mt-1 w-full">
+              <Select
+                isSearchable
+                defaultValue={defaultOption}
+                menuPosition="fixed"
+                options={userOptions}
+                onChange={e => setUserId(e.value)}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="flex items-center gap-x-3">
+        <Button
+          buttonText={isCreate ? "Create task" : "Save changes"}
+          disabled={isNotDirty}
           loading={loading}
-          setTitle={setTitle}
-          setUserId={setUserId}
-          title={title}
-          users={users}
+          type="submit"
+        />
+        <Button
+          buttonText="Cancel"
+          style="secondary"
+          onClick={() => history.push("/")}
         />
       </div>
-    </Container>
+    </form>
   );
 };
 
-export default Edit;
+export default Form;

@@ -19,7 +19,7 @@ const Create = ({ history }) => {
     try {
       await tasksApi.create({ title, assigned_user_id: userId });
       setLoading(false);
-      history.push("/dashboard");
+      history.push("/");
     } catch (error) {
       logger.error(error);
       setLoading(false);
@@ -53,12 +53,14 @@ const Create = ({ history }) => {
       <div className="flex flex-col gap-y-8">
         <PageTitle title="Add new task" />
         <Form
+          isCreate
           assignedUser={users[0]}
           handleSubmit={handleSubmit}
           loading={loading}
           setTitle={setTitle}
           setUserId={setUserId}
           title={title}
+          userId={userId}
           users={users}
         />
       </div>
