@@ -7,6 +7,8 @@ class ApplicationController < ActionController::Base
 
   rescue_from StandardError, with: :handle_api_exception
 
+  rescue_from Pundit::NotAuthorizedError, with: :handle_authorization_error
+
   def handle_api_exception(exception)
     case exception
     when -> (e) { e.message.include?("PG::") || e.message.include?("SQLite3::") }
@@ -64,6 +66,8 @@ class ApplicationController < ActionController::Base
     render status:, json:
   end
 
+  include Pundit::Authorization
+
   private
 
     def authenticate_user_using_x_auth_token
@@ -82,5 +86,9 @@ class ApplicationController < ActionController::Base
 
     def current_user
       @current_user
+    end
+
+    def handle_authorization_error
+      render_error(t("authorization.denied"), :forbidden)
     end
 end

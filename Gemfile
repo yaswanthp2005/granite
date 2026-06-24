@@ -84,3 +84,5 @@ gem "factory_bot_rails"
 
 # For auto-generating demo data
 gem "faker"
+
+gem "pundit"
