@@ -76,3 +76,5 @@ gem "sprockets-rails"
 gem "data_migrate"
 
 gem "bcrypt", "~> 3.1.13"
+
+gem "simplecov", require: false, group: :test
