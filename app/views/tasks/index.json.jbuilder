@@ -6,5 +6,10 @@ json.tasks do
       :status
   end
 
-  json.completed @completed_tasks
+  json.completed @completed_tasks do |completed_task|
+    json.partial! "tasks/task", task: completed_task
+    json.extract! completed_task,
+      :progress,
+      :status
+  end
 end
